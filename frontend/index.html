@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shoreline — Say it, hear it wash back</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sand: #FCEFDD;
+    --sand-deep: #F4DFB8;
+    --ocean: #1B8A8A;
+    --ocean-dark: #146868;
+    --coral: #FF6B4A;
+    --ink: #2B3A3A;
+    --ink-dim: #6B7C7C;
+    --foam: #EAF6F3;
+    --sun: #FFC857;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,200,87,0.25), transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(27,138,138,0.15), transparent 45%),
+      var(--sand);
+    color: var(--ink);
+    font-family: 'Quicksand', sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 16px;
+  }
+
+  .postcard{
+    width: 100%;
+    max-width: 580px;
+    background: var(--sand-deep);
+    border-radius: 6px;
+    padding: 44px 40px 36px;
+    position: relative;
+    transform: rotate(-0.6deg);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.6) inset,
+      0 18px 40px -20px rgba(27,60,60,0.35);
+    border: 1px solid rgba(43,58,58,0.08);
+  }
+
+  /* torn stamp corner */
+  .stamp{
+    position: absolute;
+    top: -14px;
+    right: 28px;
+    width: 64px;
+    height: 64px;
+    background: var(--foam);
+    border: 2px dashed rgba(27,138,138,0.4);
+    border-radius: 4px;
+    transform: rotate(8deg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+  }
+
+  .ticket-label{
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ocean-dark);
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .ticket-label::before{
+    content: '';
+    width: 18px;
+    height: 1px;
+    background: var(--ocean-dark);
+    opacity: 0.5;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-style: italic;
+    font-size: 40px;
+    line-height: 1.1;
+    margin: 0 0 10px 0;
+    color: var(--ink);
+  }
+
+  p.sub{
+    color: var(--ink-dim);
+    margin: 0 0 30px 0;
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 42ch;
+  }
+
+  textarea{
+    width: 100%;
+    min-height: 120px;
+    background: var(--foam);
+    color: var(--ink);
+    border: none;
+    border-radius: 4px;
+    padding: 16px 18px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    resize: vertical;
+    box-shadow: inset 0 0 0 1px rgba(27,138,138,0.15);
+  }
+  textarea::placeholder{ color: rgba(43,58,58,0.4); }
+  textarea:focus{
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ocean);
+  }
+
+  .row{
+    display:flex;
+    align-items:center;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  button{
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 26px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button:active{ transform: scale(0.97); }
+  button:disabled{ opacity: 0.55; cursor: not-allowed; }
+
+  #speakBtn{
+    background: var(--ocean);
+    color: var(--foam);
+    flex: 1;
+    box-shadow: 0 6px 0 var(--ocean-dark);
+  }
+  #speakBtn:hover:not(:disabled){ box-shadow: 0 4px 0 var(--ocean-dark); transform: translateY(2px); }
+
+  #micBtn{
+    background: var(--coral);
+    color: #fff;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 18px;
+    box-shadow: 0 6px 0 #C9502F;
+  }
+  #micBtn.recording{
+    background: var(--sun);
+    color: var(--ink);
+    box-shadow: 0 6px 0 #D9A536;
+  }
+
+  /* --- signature element: tide line --- */
+  .tide-wrap{
+    margin-top: 30px;
+    height: 34px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+  .tide-wrap svg{
+    position: absolute;
+    bottom: 0;
+    left: -50%;
+    width: 200%;
+    height: 100%;
+    opacity: 0.35;
+    transition: opacity 0.3s ease;
+  }
+  .tide-wrap.active svg{
+    opacity: 1;
+    animation: roll 2.2s linear infinite;
+  }
+  @keyframes roll{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(25%); }
+  }
+
+  .status{
+    font-family: 'Space Mono', monospace;
+    font-size: 12.5px;
+    color: var(--ink-dim);
+    margin-top: 14px;
+    min-height: 18px;
+  }
+  .status.error{ color: var(--coral); }
+
+  @media (prefers-reduced-motion: reduce){
+    .tide-wrap.active svg{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="postcard">
+    <div class="stamp">🌊</div>
+
+    <div class="ticket-label">Shoreline · No. 01</div>
+    <h1>Say it,<br>hear it wash back.</h1>
+    <p class="sub">Write a line or speak one in — it comes back to you like a wave finding the shore. Java backend, browser-native voice.</p>
+
+    <textarea id="textInput" placeholder="Write something to send out to sea…"></textarea>
+
+    <div class="row">
+      <button id="speakBtn">Send it out</button>
+      <button id="micBtn" title="Speak instead of typing">🐚</button>
+    </div>
+
+    <div class="tide-wrap" id="tideWrap">
+      <svg viewBox="0 0 600 40" preserveAspectRatio="none">
+        <path d="M0,20 Q25,5 50,20 T100,20 T150,20 T200,20 T250,20 T300,20 T350,20 T400,20 T450,20 T500,20 T550,20 T600,20 V40 H0 Z" fill="#1B8A8A"/>
+      </svg>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+<script>
+  const API_BASE = window.location.hostname === "localhost"
+    ? "http://localhost:8080"
+    : "REPLACE_WITH_YOUR_DEPLOYED_BACKEND_URL";
+
+  const textInput = document.getElementById('textInput');
+  const speakBtn = document.getElementById('speakBtn');
+  const micBtn = document.getElementById('micBtn');
+  const status = document.getElementById('status');
+  const tideWrap = document.getElementById('tideWrap');
+
+  function setStatus(msg, isError=false){
+    status.textContent = msg;
+    status.className = 'status' + (isError ? ' error' : '');
+  }
+
+  speakBtn.addEventListener('click', async () => {
+    const text = textInput.value.trim();
+    if(!text){
+      setStatus('Write something first.', true);
+      return;
+    }
+
+    speakBtn.disabled = true;
+    tideWrap.classList.add('active');
+    setStatus('Carrying it out to sea…');
+
+    try {
+      await fetch(`${API_BASE}/api/speak`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+    } catch (e) {
+      console.log('Backend logging failed (non-critical):', e);
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.onend = () => {
+      speakBtn.disabled = false;
+      tideWrap.classList.remove('active');
+      setStatus('Washed ashore.');
+    };
+    utterance.onerror = () => {
+      speakBtn.disabled = false;
+      tideWrap.classList.remove('active');
+      setStatus('The tide missed it — try again.', true);
+    };
+
+    speechSynthesis.speak(utterance);
+  });
+
+  let recognizing = false;
+  let recognition;
+
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event) => {
+      textInput.value = event.results[0][0].transcript;
+    };
+    recognition.onend = () => {
+      recognizing = false;
+      micBtn.classList.remove('recording');
+    };
+
+    micBtn.addEventListener('click', () => {
+      if(recognizing){
+        recognition.stop();
+        return;
+      }
+      recognizing = true;
+      micBtn.classList.add('recording');
+      recognition.start();
+    });
+  } else {
+    micBtn.disabled = true;
+    micBtn.title = 'Dictation not supported in this browser';
+  }
+</script>
+
+</body>
+</html>
